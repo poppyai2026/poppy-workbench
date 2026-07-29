@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的工作台">
+<meta name="theme-color" content="#ec4899">
+<title>我的工作台</title>
+<style>
+:root {
+  --pink-50: #fdf2f8;
+  --pink-100: #fce7f3;
+  --pink-200: #fbcfe8;
+  --pink-300: #f9a8d4;
+  --pink-400: #f472b6;
+  --pink-500: #ec4899;
+  --pink-600: #db2777;
+  --pink-700: #be185d;
+  --rose-50: #fff1f2;
+  --rose-100: #ffe4e6;
+  --rose-200: #fecdd3;
+  --rose-300: #fda4af;
+  --rose-400: #fb7185;
+  --rose-500: #f43f5e;
+  --text-dark: #831843;
+  --text-medium: #9d174d;
+  --text-light: #be185d;
+  --white: #ffffff;
+  --shadow: 0 4px 20px rgba(236, 72, 153, 0.12);
+  --shadow-hover: 0 8px 30px rgba(236, 72, 153, 0.2);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --sidebar-width: 250px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #fdf2f8 0%, #fff1f2 50%, #fce7f3 100%);
+  min-height: 100vh;
+  color: var(--text-dark);
+  display: flex;
+}
+
+/* ========== 侧边栏 ========== */
+.sidebar {
+  width: var(--sidebar-width);
+  background: linear-gradient(180deg, #fff 0%, #fdf2f8 100%);
+  box-shadow: 2px 0 20px rgba(236, 72, 153, 0.08);
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--pink-100);
+}
+
+.sidebar-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pink-300), var(--pink-500));
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+.sidebar-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 2px;
+}
+
+.sidebar-subtitle {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.sidebar-menu {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.sidebar-menu::-webkit-scrollbar { width: 4px; }
+.sidebar-menu::-webkit-scrollbar-thumb { background: var(--pink-200); border-radius: 2px; }
+
+.menu-section-title {
+  font-size: 11px;
+  color: var(--pink-300);
+  font-weight: 600;
+  padding: 12px 12px 6px;
+  letter-spacing: 1px;
+}
+
+.rename-btn {
+  font-size: 13px;
+  opacity: 0;
+  color: var(--pink-400);
+  cursor: pointer;
+  transition: opacity .15s, color .15s;
+  padding: 0 2px;
+  margin-left: 2px;
+}
+.menu-item:hover .rename-btn { opacity: .7; }
+.rename-btn:hover { opacity: 1 !important; color: var(--pink-600); }
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 2px;
+  color: var(--text-medium);
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.menu-item:hover {
+  background: var(--pink-50);
+  color: var(--pink-600);
+}
+
+.menu-item.active {
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+  color: white;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+.menu-item .icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+
+.menu-item .label {
+  flex: 1;
+}
+
+.menu-item .arrow {
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+.sidebar-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--pink-100);
+  text-align: center;
+}
+
+.sidebar-quote {
+  font-size: 12px;
+  color: var(--pink-300);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ========== 主内容区 ========== */
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  padding: 24px 32px;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-date {
+  font-size: 13px;
+  color: var(--text-light);
+  background: var(--white);
+  padding: 6px 14px;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* ========== 页面切换 ========== */
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== Dashboard 首页 ========== */
+.welcome-banner {
+  background: linear-gradient(135deg, var(--pink-400) 0%, var(--rose-400) 100%);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  color: white;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-banner::after {
+  content: '🌸';
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 64px;
+  opacity: 0.2;
+}
+
+.welcome-text {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.welcome-sub {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.stat-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--pink-600);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.module-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.module-card:hover {
+  border-color: var(--pink-200);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.module-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+/* 首页智能日程入口 */
+.schedule-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(100deg, #fff0f6, #fff);
+  border: 2px solid var(--pink-200);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.schedule-cta:hover {
+  border-color: var(--pink-400);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.schedule-cta-icon {
+  font-size: 30px;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--pink-50);
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+.schedule-cta-body { flex: 1; min-width: 0; }
+.schedule-cta-title { font-size: 16px; font-weight: 700; color: var(--text-dark); }
+.schedule-cta-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+@media (max-width: 600px) {
+  .schedule-cta { flex-wrap: wrap; }
+  .schedule-cta .btn { width: 100%; }
+}
+
+
+.module-card-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.module-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.module-card-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.module-tag {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--pink-50);
+  color: var(--pink-600);
+}
+
+/* ========== 模块页面通用 ========== */
+.module-banner {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.module-banner-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.module-banner-info h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.module-banner-info p {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.content-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.content-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 待办列表 */
+.todo-list { list-style: none; }
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--pink-50);
+  font-size: 14px;
+}
+
+.todo-item:last-child { border-bottom: none; }
+
+.todo-checkbox {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--pink-300);
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.todo-checkbox.checked {
+  background: var(--pink-500);
+  border-color: var(--pink-500);
+  color: white;
+  font-size: 12px;
+}
+
+.todo-text { flex: 1; color: var(--text-medium); }
+.todo-text.done { text-decoration: line-through; color: var(--pink-300); }
+
+.todo-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--pink-50);
+  color: var(--pink-500);
+}
+.todo-focus-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--pink-500);
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* 进度条 */
+.progress-item { margin-bottom: 14px; }
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.progress-label { color: var(--text-medium); font-weight: 500; }
+.progress-value { color: var(--pink-600); font-weight: 700; }
+
+.progress-bar {
+  height: 8px;
+  background: var(--pink-50);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--pink-300), var(--pink-500));
+  transition: width 0.5s ease;
+}
+
+/* 打卡日历 */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  background: var(--pink-50);
+  color: var(--text-light);
+}
+
+.calendar-day.checked {
+  background: var(--pink-400);
+  color: white;
+  font-weight: 600;
+}
+
+.calendar-day.today {
+  border: 2px solid var(--pink-500);
+}
+
+.calendar-day.empty { background: transparent; }
+
+/* 数据统计 */
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pink-50);
+}
+
+.data-row:last-child { border-bottom: none; }
+
+.data-label { font-size: 14px; color: var(--text-medium); }
+
+.data-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--pink-600);
+}
+
+/* 时间线 */
+.timeline { position: relative; padding-left: 20px; }
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--pink-100);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 16px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink-400);
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px var(--pink-200);
+}
+
+.timeline-date { font-size: 12px; color: var(--pink-400); margin-bottom: 2px; }
+.timeline-title { font-size: 14px; font-weight: 600; color: var(--text-dark); }
+.timeline-desc { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+
+/* 笔记区 */
+.note-area {
+  width: 100%;
+  min-height: 100px;
+  border: 2px dashed var(--pink-200);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-medium);
+  resize: vertical;
+  outline: none;
+  background: var(--pink-50);
+}
+
+.note-area:focus { border-color: var(--pink-400); background: white; }
+
+/* 按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink-400), var(--pink-500));
+  color: white;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(236, 72, 153, 0.4); }
+
+/* 标签云 */
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.cloud-tag {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  background: var(--pink-50);
+  color: var(--pink-600);
+  border: 1px solid var(--pink-100);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cloud-tag:hover { background: var(--pink-200); color: white; }
+
+/* ========== 专注模式 ========== */
+.focus-timer-wrap { position: relative; width: 240px; height: 240px; margin: 16px auto; }
+.focus-ring { transform: rotate(-90deg); }
+.focus-ring-bg { fill: none; stroke: var(--pink-50); stroke-width: 14; }
+.focus-ring-fg {
+  fill: none; stroke: var(--pink-500); stroke-width: 14; stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s linear;
+}
+.focus-time {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 46px; font-weight: 700; color: var(--text-dark); font-variant-numeric: tabular-nums;
+}
+.focus-log-item {
+  display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0;
+  border-bottom: 1px solid var(--pink-50); color: var(--text-medium);
+}
+.focus-log-item:last-child { border-bottom: none; }
+
+.todo-focus {
+  border: none; background: var(--pink-50); color: var(--pink-500);
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0;
+}
+.todo-focus:hover { background: var(--pink-400); color: white; transform: scale(1.1); }
+
+/* ========== 番茄钟改版 ========== */
+.pomodoro-presets { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+.pomodoro-preset {
+  padding: 7px 18px; border-radius: 20px; border: 2px solid var(--pink-100);
+  background: white; color: var(--text-medium); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.pomodoro-preset:hover { border-color: var(--pink-300); }
+.pomodoro-preset.active { background: #6b8cce; color: white; border-color: #6b8cce; }
+.pomodoro-timer-big { position: relative; width: 220px; height: 220px; margin: 10px auto; }
+.pomodoro-timer-big .focus-time { font-size: 52px; }
+.pomodoro-subject-label {
+  position: absolute; left: 0; right: 0; bottom: 36px; text-align: center;
+  font-size: 14px; color: var(--text-light); font-weight: 500;
+}
+.pomodoro-actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
+.pomodoro-actions .btn { min-width: 90px; }
+
+/* ========== 弹窗 Modal ========== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(131, 24, 67, 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: white;
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 90%;
+  max-width: 380px;
+  box-shadow: 0 12px 40px rgba(236, 72, 153, 0.35);
+  animation: modalPop 0.25s ease;
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.92) translateY(10px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--text-dark);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.modal-input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 2px solid var(--pink-200);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+
+.modal-input:focus { border-color: var(--pink-400); }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal-cancel {
+  background: var(--pink-50);
+  color: var(--pink-600);
+}
+
+.schedule-input {
+  border: 1px solid var(--pink-200);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--text-dark);
+  background: #fff;
+}
+.empty-hint {
+  font-size: 13px;
+  color: var(--pink-300);
+  padding: 6px 2px;
+}
+/* 自动排程条目 */
+.sched-item {
+  display: flex;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px dashed var(--pink-100);
+  align-items: flex-start;
+}
+.sched-time {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pink-600);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  padding-top: 1px;
+}
+.sched-body { flex: 1; min-width: 0; }
+.sched-task {
+  font-size: 14px;
+  color: var(--text-dark);
+  word-break: break-all;
+}
+.sched-tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--pink-50);
+  color: var(--pink-500);
+  margin-top: 4px;
+}
+.sched-done { opacity: 0.55; }
+.sched-done .sched-task { text-decoration: line-through; }
+.sched-item.is-break { opacity: 0.7; background: var(--pink-50); border-radius: 10px; }
+.sched-item.is-break .sched-time { color: var(--pink-300); }
+.sched-hist-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--pink-50);
+  margin-bottom: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-dark);
+}
+.sched-hist-item:hover { background: var(--pink-100); }
+
+/* 移动端适配 */
+.mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 200;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--pink-500);
+  color: white;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 70px 16px 24px; }
+  .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .module-grid { grid-template-columns: 1fr; }
+  .content-grid { grid-template-columns: 1fr; }
+  .page-header { flex-wrap: wrap; gap: 10px; }
+}
+</style>
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAC0ElEQVR42u3d0U0DQRQEwQ2PFMmRHIwIwQKbu54aqRN4W7o/y+dcfF8fnw9dq2PAAg+wAIdYcIMssEFWHrYHUga2R1ECtYdQBrbjK4Pa0ZVB7djKoHZkZVA7rjKoHVUZ1I6pDGpHVAq1AyoD2vGUQe1oSqF2MGVAO5ZSqB1KGdCOpBRqB1IGtOMohdphBLR0RdCOohRqBxHQEtDSi0E7hlKoHUJAS0BLQEtAC2i9sJ+5A9C3gPrXc9dfgHaE/wcMONB5xHADnUUMN9BpyGADnYQMNtBJyGADncW8jvqA/AAbaJihBhpmqIEGGWygYZ5FfWCGGmiYoQYaZqiBhhnqXdAG9YHZSqiBNqBhhhpomKEGGmaogTagYbYG6gOzlVADbUDDDDXQQAMNNMxQA21Aw2wN1EAb0EADDTTMUAMNNNBAG9AwWwM10AY00EADDTTQ66ANaqANaKANaKCBBhpooIE2oIE2oIE2oIEGGmiggV4DbVD7QpsvNNAGNNBAAw000EAb0EAb0EAb0EADDTTQQANtQPvVt41hBtqABtqABhpooKGGGWgDGmgDGmqYgQYaaKCBBto/ydoiZqANaKhhBhpooIGGGmagDej7gYYa5hxoqGEG2oCGGmagoYYZaKhhBhpooJugoYY5BxrqbcxJ0FDvYs6ChnoTcxo01HuY86Ch3sI8ARrqHcwzoMF+zLzxFOhV1EvvOwd6DfXa206CXoC9+qbToKuol99zHnQJtncEOgHbuwGdgO2dgL49bu8B9O1xu/sToH/mENcC7q5A3wK+OwAtAS2gHUNAS0BLQEtPgIZaKcxAC2gJaOlNoKFWCjPQAlq6MmiolcIMtHKgoVYKM9DKgYZaKcxAKwcaaqUwQ60cZqCVAw21UpihVg4z1Mphhlo5zFArhxlq5TBDrRxmqJXDDLZykKFWEjPYykEGW0nIYCsJGW4lEQMO8Lv2DTeOb8tO2bSgAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAC0ElEQVR42u3d0U0DQRQEwQ2PFMmRHIwIwQKbu54aqRN4W7o/y+dcfF8fnw9dq2PAAg+wAIdYcIMssEFWHrYHUga2R1ECtYdQBrbjK4Pa0ZVB7djKoHZkZVA7rjKoHVUZ1I6pDGpHVAq1AyoD2vGUQe1oSqF2MGVAO5ZSqB1KGdCOpBRqB1IGtOMohdphBLR0RdCOohRqBxHQEtDSi0E7hlKoHUJAS0BLQEtAC2i9sJ+5A9C3gPrXc9dfgHaE/wcMONB5xHADnUUMN9BpyGADnYQMNtBJyGADncW8jvqA/AAbaJihBhpmqIEGGWygYZ5FfWCGGmiYoQYaZqiBhhnqXdAG9YHZSqiBNqBhhhpomKEGGmaogTagYbYG6gOzlVADbUDDDDXQQAMNNMxQA21Aw2wN1EAb0EADDTTMUAMNNNBAG9AwWwM10AY00EADDTTQ66ANaqANaKANaKCBBhpooIE2oIE2oIE2oIEGGmiggV4DbVD7QpsvNNAGNNBAAw000EAb0EAb0EAb0EADDTTQQANtQPvVt41hBtqABtqABhpooKGGGWgDGmgDGmqYgQYaaKCBBto/ydoiZqANaKhhBhpooIGGGmagDej7gYYa5hxoqGEG2oCGGmagoYYZaKhhBhpooJugoYY5BxrqbcxJ0FDvYs6ChnoTcxo01HuY86Ch3sI8ARrqHcwzoMF+zLzxFOhV1EvvOwd6DfXa206CXoC9+qbToKuol99zHnQJtncEOgHbuwGdgO2dgL49bu8B9O1xu/sToH/mENcC7q5A3wK+OwAtAS2gHUNAS0BLQEtPgIZaKcxAC2gJaOlNoKFWCjPQAlq6MmiolcIMtHKgoVYKM9DKgYZaKcxAKwcaaqUwQ60cZqCVAw21UpihVg4z1Mphhlo5zFArhxlq5TBDrRxmqJXDDLZykKFWEjPYykEGW0nIYCsJGW4lEQMO8Lv2DTeOb8tO2bSgAAAAAElFTkSuQmCC">
+</head>
+<body>
+
+<!-- 移动端菜单按钮 -->
+<button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ====== 侧边栏 ====== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-avatar">✨</div>
+    <div class="sidebar-name">我的工作台</div>
+    <div class="sidebar-subtitle">Personal Workspace</div>
+  </div>
+  <nav class="sidebar-menu">
+    <div class="menu-section-title">主页面</div>
+    <div class="menu-item active" data-page="dashboard" onclick="switchPage('dashboard', this)">
+      <span class="icon">🏠</span>
+      <span class="label">首页仪表盘</span>
+    </div>
+
+    <div class="menu-section-title">工作</div>
+    <div class="menu-item" data-page="lecture" onclick="switchPage('lecture', this)">
+      <span class="icon">📖</span>
+      <span class="label" data-modname="lecture">讲义制作</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('lecture')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item" data-page="media" onclick="switchPage('media', this)">
+      <span class="icon">📱</span>
+      <span class="label" data-modname="media">自媒体内容</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('media')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+
+    <div class="menu-section-title">日常</div>
+    <div class="menu-item" data-page="daily" onclick="switchPage('daily', this)">
+      <span class="icon">📋</span>
+      <span class="label" data-modname="daily">日常管理</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('daily')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item" data-page="legal" onclick="switchPage('legal', this)">
+      <span class="icon">⚖️</span>
+      <span class="label" data-modname="legal">官司事务</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('legal')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+
+    <div class="menu-section-title">成长</div>
+    <div class="menu-item" data-page="english" onclick="switchPage('english', this)">
+      <span class="icon">🇬🇧</span>
+      <span class="label" data-modname="english">英语学习</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('english')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+    <div class="menu-item" data-page="fitness" onclick="switchPage('fitness', this)">
+      <span class="icon">💪</span>
+      <span class="label" data-modname="fitness">健身管理</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('fitness')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+
+    <div class="menu-section-title">效率工具</div>
+    <div class="menu-item" data-page="focus" onclick="switchPage('focus', this)">
+      <span class="icon">🍅</span>
+      <span class="label" data-modname="focus">专注模式</span>
+      <span class="rename-btn" title="重命名" onclick="event.stopPropagation(); openRename('focus')">✎</span>
+      <span class="arrow">›</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-quote">"每天进步一点点 🌸"</div>
+  </div>
+</aside>
+
+<!-- ====== 主内容区 ====== -->
+<main class="main-content">
+
+  <!-- ========== 首页仪表盘 ========== -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title">🏠 首页仪表盘</div>
+      <div class="page-date" id="todayDate"></div>
+    </div>
+
+    <div class="welcome-banner">
+      <div class="welcome-text" id="greeting">早上好！今天也要加油哦 💪</div>
+      <div class="welcome-sub">坚持是通往成功的唯一道路，让我们一起记录每一天的成长</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card" onclick="switchTo('english')">
+        <div class="stat-icon">🇬🇧</div>
+        <div class="stat-value">128</div>
+        <div class="stat-label">已学单词</div>
+      </div>
+      <div class="stat-card" onclick="switchTo('fitness')">
+        <div class="stat-icon">💪</div>
+        <div class="stat-value">5/7</div>
+        <div class="stat-label">本周打卡</div>
+      </div>
+      <div class="stat-card" onclick="switchTo('media')">
+        <div class="stat-icon">📱</div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">本月发布</div>
+      </div>
+      <div class="stat-card" onclick="switchTo('daily')">
+        <div class="stat-icon">📋</div>
+        <div class="stat-value">3/8</div>
+        <div class="stat-label">今日待办</div>
+      </div>
+    </div>
+
+    <div class="schedule-cta" onclick="openSchedule()">
+      <div class="schedule-cta-icon">🗓️</div>
+      <div class="schedule-cta-body">
+        <div class="schedule-cta-title">智能日程安排</div>
+        <div class="schedule-cta-sub">把今天各模块的计划自动分配成合理时间表（智能估时 · 任务间休息 · 自动午休）</div>
+      </div>
+      <button class="btn btn-primary" onclick="event.stopPropagation(); openSchedule()">⚡ 生成今日计划</button>
+    </div>
+
+    <div class="module-grid">
+      <div class="module-card" onclick="switchTo('english')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#fce7f3;">🇬🇧</div>
+          <div class="module-card-title" data-modname="english">英语学习</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">词汇</span>
+          <span class="module-tag">阅读</span>
+          <span class="module-tag">口语</span>
+        </div>
+      </div>
+      <div class="module-card" onclick="switchTo('fitness')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#fef3c7;">💪</div>
+          <div class="module-card-title" data-modname="fitness">健身管理</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">训练</span>
+          <span class="module-tag">打卡</span>
+          <span class="module-tag">饮食</span>
+        </div>
+      </div>
+      <div class="module-card" onclick="switchTo('media')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#e0f2fe;">📱</div>
+          <div class="module-card-title" data-modname="media">自媒体内容</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">选题</span>
+          <span class="module-tag">文案</span>
+          <span class="module-tag">数据</span>
+        </div>
+      </div>
+      <div class="module-card" onclick="switchTo('lecture')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#ede9fe;">📖</div>
+          <div class="module-card-title" data-modname="lecture">讲义制作</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">课程</span>
+          <span class="module-tag">大纲</span>
+          <span class="module-tag">整理</span>
+        </div>
+      </div>
+      <div class="module-card" onclick="switchTo('legal')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#fee2e2;">⚖️</div>
+          <div class="module-card-title" data-modname="legal">官司事务</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">案件</span>
+          <span class="module-tag">文书</span>
+          <span class="module-tag">流程</span>
+        </div>
+      </div>
+      <div class="module-card" onclick="switchTo('daily')">
+        <div class="module-card-header">
+          <div class="module-card-icon" style="background:#d1fae5;">📋</div>
+          <div class="module-card-title" data-modname="daily">日常管理</div>
+        </div>
+        <div class="module-card-tags">
+          <span class="module-tag">待办</span>
+          <span class="module-tag">计划</span>
+          <span class="module-tag">复盘</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 英语学习 ========== -->
+  <div class="page" id="page-english">
+    <div class="page-header">
+      <div class="page-title" data-modname="english" data-emoji="🇬🇧">🇬🇧 英语学习</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="checkin('english')">📍 今日打卡</button>
+        <button class="btn btn-primary" onclick="openModal('english-todo', '新增英语任务')">+ 新增任务</button>
+      </div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#fce7f3;">🇬🇧</div>
+      <div class="module-banner-info">
+        <h2>词汇 · 阅读 · 口语</h2>
+        <p>每日积累，持续进步</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">📚 今日学习任务</div>
+        <ul class="todo-list" id="english-todo">
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">背诵 50 个新单词 (Day 28)</span>
+            <span class="todo-tag">词汇</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">阅读 BBC 新闻 1 篇</span>
+            <span class="todo-tag">阅读</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">口语练习 15 分钟 (跟读模仿)</span>
+            <span class="todo-tag">口语</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">复习昨日单词 (间隔重复)</span>
+            <span class="todo-tag">复习</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📊 本周进度</div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">词汇量积累</span><span class="progress-value">350/500</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">阅读篇数</span><span class="progress-value">3/5</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">口语时长</span><span class="progress-value">45/120min</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:38%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-header"><span class="progress-label">连续打卡</span><span class="progress-value">12 天 🔥</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:85%"></div></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📝 单词本</div>
+        <div class="tag-cloud">
+          <span class="cloud-tag">serendipity</span>
+          <span class="cloud-tag">resilience</span>
+          <span class="cloud-tag">eloquent</span>
+          <span class="cloud-tag">meticulous</span>
+          <span class="cloud-tag">ubiquitous</span>
+          <span class="cloud-tag">pragmatic</span>
+          <span class="cloud-tag">vivid</span>
+          <span class="cloud-tag">diligent</span>
+          <span class="cloud-tag">profound</span>
+          <span class="cloud-tag">navigate</span>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="english-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="english-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 健身管理 ========== -->
+  <div class="page" id="page-fitness">
+    <div class="page-header">
+      <div class="page-title" data-modname="fitness" data-emoji="💪">💪 健身管理</div>
+      <button class="btn btn-primary" onclick="checkin('fitness')">📍 今日打卡</button>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#fef3c7;">💪</div>
+      <div class="module-banner-info">
+        <h2>训练 · 打卡 · 饮食</h2>
+        <p>身体是革命的本钱</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">🏋️ 今日训练计划</div>
+        <ul class="todo-list">
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">热身 5 分钟</span>
+            <span class="todo-tag">热身</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">力量训练：上肢 (40min)</span>
+            <span class="todo-tag">力量</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">有氧：跑步 30 分钟</span>
+            <span class="todo-tag">有氧</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">拉伸放松 10 分钟</span>
+            <span class="todo-tag">拉伸</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="fitness-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="fitness-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">🍎 今日饮食记录</div>
+        <div class="data-row"><span class="data-label">🌅 早餐</span><span class="data-value" style="font-size:14px;">燕麦 + 鸡蛋</span></div>
+        <div class="data-row"><span class="data-label">☀️ 午餐</span><span class="data-value" style="font-size:14px;">鸡胸肉沙拉</span></div>
+        <div class="data-row"><span class="data-label">🌙 晚餐</span><span class="data-value" style="font-size:14px;color:var(--pink-300);">待记录</span></div>
+        <div class="data-row"><span class="data-label">💧 饮水量</span><span class="data-value">1.2L / 2L</span></div>
+        <div class="data-row"><span class="data-label">🔥 摄入热量</span><span class="data-value">~850 kcal</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 自媒体内容 ========== -->
+  <div class="page" id="page-media">
+    <div class="page-header">
+      <div class="page-title" data-modname="media" data-emoji="📱">📱 自媒体内容</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="checkin('media')">📍 今日打卡</button>
+        <button class="btn btn-primary" onclick="openModal('media-topics', '新建选题')">+ 新建选题</button>
+      </div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#e0f2fe;">📱</div>
+      <div class="module-banner-info">
+        <h2>选题 · 文案 · 数据</h2>
+        <p>内容为王，数据驱动</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">💡 选题库</div>
+        <ul class="todo-list" id="media-topics">
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">"上班族如何高效学英语" 系列</span>
+            <span class="todo-tag">已发布</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">"30 天健身挑战 Vlog" 第 3 期</span>
+            <span class="todo-tag">制作中</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">"我的个人管理系统分享"</span>
+            <span class="todo-tag">构思中</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">"法律小常识：普通人必知"</span>
+            <span class="todo-tag">待启动</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📈 本月数据概览</div>
+        <div class="data-row"><span class="data-label">总发布数</span><span class="data-value">12 篇</span></div>
+        <div class="data-row"><span class="data-label">总阅读量</span><span class="data-value">8.6K</span></div>
+        <div class="data-row"><span class="data-label">新增粉丝</span><span class="data-value">+234</span></div>
+        <div class="data-row"><span class="data-label">互动率</span><span class="data-value">5.2%</span></div>
+        <div class="data-row"><span class="data-label">最热内容</span><span class="data-value" style="font-size:14px;">"高效学英语" 3.2K</span></div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">✍️ 文案草稿</div>
+        <textarea class="note-area" placeholder="在这里写文案草稿...&#10;&#10;标题：&#10;开头引入：&#10;核心内容：&#10;结尾引导："></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-primary">💾 保存草稿</button>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="media-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="media-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 讲义制作 ========== -->
+  <div class="page" id="page-lecture">
+    <div class="page-header">
+      <div class="page-title" data-modname="lecture" data-emoji="📖">📖 讲义制作</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="checkin('lecture')">📍 今日打卡</button>
+        <button class="btn btn-primary" onclick="openModal('lecture-timeline', '新建课程', 'timeline')">+ 新建课程</button>
+      </div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#ede9fe;">📖</div>
+      <div class="module-banner-info">
+        <h2>课程 · 大纲 · 整理</h2>
+        <p>把知识讲清楚是最好的学习</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">📋 课程列表 <span style="font-weight:400;font-size:12px;color:var(--text-light);">（点上方「+ 新建课程」添加）</span></div>
+        <div class="timeline" id="lecture-timeline">
+          <div class="empty-hint">还没有课程，点「+ 新建课程」开始添加 ✍️</div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📝 课程大纲编辑</div>
+        <textarea class="note-area" placeholder="课程大纲...&#10;&#10;第一部分：&#10;第二部分：&#10;第三部分：&#10;总结与练习："></textarea>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📊 制作进度</div>
+        <div class="empty-hint">在这儿记录各课程制作进度（可手动填写百分比）</div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="lecture-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="lecture-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 官司事务 ========== -->
+  <div class="page" id="page-legal">
+    <div class="page-header">
+      <div class="page-title" data-modname="legal" data-emoji="⚖️">⚖️ 官司事务</div>
+      <div style="display:flex; gap:10px;">
+        <button class="btn" onclick="checkin('legal')">📍 今日打卡</button>
+        <button class="btn btn-primary" onclick="openModal('legal-cases', '新增案件', 'timeline')">+ 新增事项</button>
+      </div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#fee2e2;">⚖️</div>
+      <div class="module-banner-info">
+        <h2>案件 · 文书 · 流程</h2>
+        <p>理清每一步，有条不紊</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">📂 案件跟踪</div>
+        <div class="timeline" id="legal-cases">
+          <div class="timeline-item">
+            <div class="timeline-date">2026.07.15 下次开庭</div>
+            <div class="timeline-title">案件 A：合同纠纷</div>
+            <div class="timeline-desc">原告方 · 已提交证据 · 等待二审</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-date">2026.08.01 截止</div>
+            <div class="timeline-title">案件 B：劳动仲裁</div>
+            <div class="timeline-desc">需补充材料：工资流水、劳动合同</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-date">2026.07.20 已结案</div>
+            <div class="timeline-title">案件 C：交通事故</div>
+            <div class="timeline-desc">调解成功 · 赔偿已到账</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📄 文书清单</div>
+        <ul class="todo-list">
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">起诉状 (案件A)</span>
+            <span class="todo-tag">已提交</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">证据目录</span>
+            <span class="todo-tag">已提交</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">补充证据材料 (案件B)</span>
+            <span class="todo-tag">待准备</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">代理词 (案件A二审)</span>
+            <span class="todo-tag">待撰写</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">⏰ 重要期限</div>
+        <div class="data-row"><span class="data-label">案件A 二审开庭</span><span class="data-value" style="font-size:15px;">7月15日</span></div>
+        <div class="data-row"><span class="data-label">案件B 材料截止</span><span class="data-value" style="font-size:15px;">8月1日</span></div>
+        <div class="data-row"><span class="data-label">案件A 判决预期</span><span class="data-value" style="font-size:15px;">8月底</span></div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="legal-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="legal-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 日常管理 ========== -->
+  <div class="page" id="page-daily">
+    <div class="page-header">
+      <div class="page-title" data-modname="daily" data-emoji="📋">📋 日常管理</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="checkin('daily')">📍 今日打卡</button>
+        <button class="btn" onclick="openSchedule()">🗓️ 自动排程</button>
+        <button class="btn btn-primary" onclick="openModal('daily-todo', '新增待办')">+ 新增待办</button>
+      </div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#d1fae5;">📋</div>
+      <div class="module-banner-info">
+        <h2>待办 · 计划 · 复盘</h2>
+        <p>过好每一天，就是过好一生</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="content-card">
+        <div class="content-card-title">✅ 今日待办</div>
+        <ul class="todo-list" id="daily-todo">
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">回复邮件和消息</span>
+            <span class="todo-tag">工作</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox checked" onclick="toggleTodo(this)">✓</div>
+            <span class="todo-text done">整理本周工作台</span>
+            <span class="todo-tag">整理</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">预约下周牙医</span>
+            <span class="todo-tag">生活</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">完成自媒体文案初稿</span>
+            <span class="todo-tag">工作</span>
+          </li>
+          <li class="todo-item">
+            <div class="todo-checkbox" onclick="toggleTodo(this)"></div>
+            <span class="todo-text">给家人打电话</span>
+            <span class="todo-tag">生活</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本周计划</div>
+        <div class="data-row"><span class="data-label">英语学习</span><span class="data-value" style="font-size:14px;">完成 Unit 5-6</span></div>
+        <div class="data-row"><span class="data-label">健身目标</span><span class="data-value" style="font-size:14px;">打卡 5 次</span></div>
+        <div class="data-row"><span class="data-label">自媒体</span><span class="data-value" style="font-size:14px;">发布 3 篇内容</span></div>
+        <div class="data-row"><span class="data-label">讲义</span><span class="data-value" style="font-size:14px;">完成第 9 节</span></div>
+        <div class="data-row"><span class="data-label">案件B</span><span class="data-value" style="font-size:14px;">补充材料完毕</span></div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">💡 每日复盘</div>
+        <textarea class="note-area" placeholder="今日复盘...&#10;&#10;✅ 完成了什么：&#10;💡 学到了什么：&#10;🤔 可以改进的：&#10;🎯 明天计划："></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="btn btn-primary">💾 保存复盘</button>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📅 本月打卡</div>
+        <div class="calendar-grid" id="daily-calendar"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-light);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span><span style="display:inline-block;width:10px;height:10px;background:var(--pink-400);border-radius:3px;margin-right:4px;"></span>已打卡 <span style="display:inline-block;width:10px;height:10px;background:var(--pink-50);border-radius:3px;margin:0 4px 0 12px;"></span>未打卡</span>
+          <span id="daily-checkin-count" style="color:var(--pink-600);font-weight:600;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 专注模式 ========== -->
+  <div class="page" id="page-focus">
+    <div class="page-header">
+      <div class="page-title" data-modname="focus" data-emoji="🍅">🍅 专注模式</div>
+      <div class="page-date" id="focusDate"></div>
+    </div>
+
+    <div class="module-banner">
+      <div class="module-banner-icon" style="background:#fee2e2;">🍅</div>
+      <div class="module-banner-info">
+        <h2>专注 · 计时 · 休息</h2>
+        <p>一次只做一件事，番茄工作法</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <!-- 番茄钟（改版，借鉴截图排版：时间预设 + 大圆环计时器） -->
+      <div class="content-card" style="text-align:center;">
+        <div class="content-card-title">🍅 番茄钟</div>
+        <div class="pomodoro-presets">
+          <button class="pomodoro-preset active" data-mins="25" onclick="setPomodoroPreset(25, this)">25分钟</button>
+          <button class="pomodoro-preset" data-mins="45" onclick="setPomodoroPreset(45, this)">45分钟</button>
+          <button class="pomodoro-preset" data-mins="60" onclick="setPomodoroPreset(60, this)">60分钟</button>
+        </div>
+        <div class="pomodoro-timer-big focus-timer-wrap">
+          <svg class="focus-ring" width="220" height="220" viewBox="0 0 240 240">
+            <circle class="focus-ring-bg" cx="120" cy="120" r="110"></circle>
+            <circle class="focus-ring-fg" id="focusRing" cx="120" cy="120" r="110"></circle>
+          </svg>
+          <div class="focus-time" id="focusTime">25:00</div>
+          <div class="pomodoro-subject-label" id="pomodoroSubjectLabel">准备开始</div>
+        </div>
+        <div class="pomodoro-actions">
+          <button class="btn btn-primary" id="focusToggle" onclick="toggleFocus()" style="min-width:100px;">开始</button>
+          <button class="btn modal-cancel" onclick="resetFocus()" style="min-width:80px;">停止</button>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📊 今日专注</div>
+        <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+          <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-value" id="focusMins">0</div>
+            <div class="stat-label">专注分钟</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">🍅</div>
+            <div class="stat-value" id="focusCount">0</div>
+            <div class="stat-label">完成番茄</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:13px; font-weight:600; color:var(--text-medium); margin-bottom:6px;">📝 专注记录</div>
+          <div id="focusLog"><div style="font-size:13px; color:var(--pink-300);">还没有专注记录，点「开始」吧～</div></div>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <div class="content-card-title">📋 今日各任务专注</div>
+        <div id="focusTaskSummary"><div style="font-size:13px; color:var(--pink-300);">点任务上的 🍅 开始专注，暂存或终结后自动汇总到这里</div></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ========== 新增弹窗 ========== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">✨ 新增</div>
+    <input type="text" class="modal-input" id="modalInput" placeholder="输入内容..." autocomplete="off" />
+    <div class="modal-actions">
+      <button class="btn modal-cancel" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmAdd()">添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 任务专注弹窗 ========== -->
+<div class="modal-overlay" id="taskFocusOverlay">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-title">🍅 任务专注中</div>
+    <div id="taskFocusName" style="font-size:14px; color:var(--text-medium); margin-bottom:14px; word-break:break-all; padding:0 8px;"></div>
+    <div id="taskFocusTime" style="font-size:54px; font-weight:700; color:var(--pink-600); font-variant-numeric:tabular-nums;">00:00</div>
+    <div style="font-size:12px; color:var(--text-light); margin-top:4px;">专注时长会自动计入该任务</div>
+    <div id="taskFocusHint" style="font-size:12px; color:var(--pink-400); margin-top:4px; min-height:16px;"></div>
+    <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn modal-cancel" id="taskFocusPause" onclick="toggleTaskFocusPause()">⏸ 暂停</button>
+      <button class="btn" onclick="stashTaskFocus()">📥 暂存</button>
+      <button class="btn btn-primary" onclick="endTaskFocus()">✅ 终结</button>
+    </div>
+    <div style="margin-top:10px;">
+      <button class="btn modal-cancel" onclick="closeTaskFocus()" style="background:transparent; color:var(--pink-300);">放弃本次</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 晚间汇总弹窗 ========== -->
+<div class="modal-overlay" id="eveningOverlay">
+  <div class="modal">
+    <div class="modal-title">🌙 今日专注汇总</div>
+    <div id="eveningContent"></div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn btn-primary" onclick="document.getElementById('eveningOverlay').classList.remove('open')">知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 自动排程弹窗 ========== -->
+<div class="modal-overlay" id="scheduleOverlay">
+  <div class="modal" style="max-width:470px;">
+    <div class="modal-title">🗓️ 智能日程安排</div>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--text-medium);">
+      <label>起始 <input type="time" id="scheduleStart" class="schedule-input"></label>
+      <label>休息
+        <select id="scheduleBreak" class="schedule-input">
+          <option value="0">不休息</option>
+          <option value="10" selected>10 分钟</option>
+          <option value="15">15 分钟</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" onclick="generateSchedule()">⚡ 智能排程</button>
+    </div>
+    <div id="scheduleList" style="max-height:48vh; overflow:auto;"></div>
+    <div class="modal-actions" style="margin-top:14px; justify-content:space-between;">
+      <button class="btn" id="saveSchedBtn" onclick="saveSchedule()">💾 保存今日</button>
+      <button class="btn modal-cancel" onclick="closeSchedule()">关闭</button>
+    </div>
+    <div style="margin-top:12px; border-top:1px solid var(--pink-100); padding-top:10px;">
+      <div style="font-size:13px;font-weight:600;color:var(--text-medium);margin-bottom:6px;">📜 历史日程（点开查看）</div>
+      <div id="scheduleHistory"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 重命名模块弹窗 ========== -->
+<div class="modal-overlay" id="renameOverlay">
+  <div class="modal" style="max-width:380px;">
+    <div class="modal-title">✏️ 重命名模块</div>
+    <div style="font-size:13px;color:var(--text-medium);margin-bottom:8px;" id="renameHint"></div>
+    <input type="text" id="renameInput" class="schedule-input" style="width:100%;" placeholder="输入新的模块名称">
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn modal-cancel" onclick="closeRename()">取消</button>
+      <button class="btn btn-primary" onclick="confirmRename()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 页面切换
+function switchPage(pageId, menuItem) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+  if (menuItem) menuItem.classList.add('active');
+
+  // 移动端关闭侧边栏
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+  if (pageId === 'focus') renderFocusSummary();
+  window.scrollTo(0, 0);
+}
+
+// 按 data-page 找到对应菜单项并跳转（不依赖下标，菜单重排也不怕）
+function switchTo(pageId) {
+  const mi = document.querySelector('.menu-item[data-page="' + pageId + '"]');
+  switchPage(pageId, mi);
+}
+
+// 侧边栏切换
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// 待办勾选
+function toggleTodo(checkbox) {
+  checkbox.classList.toggle('checked');
+  const text = checkbox.nextElementSibling;
+  if (text) text.classList.toggle('done');
+  if (checkbox.classList.contains('checked')) {
+    checkbox.innerHTML = '✓';
+  } else {
+    checkbox.innerHTML = '';
+  }
+}
+
+// 新增弹窗逻辑
+let currentListId = null;
+let currentType = 'todo';
+
+function openModal(listId, title, type) {
+  currentListId = listId;
+  currentType = type || 'todo';
+  document.getElementById('modalTitle').textContent = '✨ ' + (title || '新增');
+  const input = document.getElementById('modalInput');
+  input.value = '';
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => input.focus(), 60);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  currentListId = null;
+  currentType = 'todo';
+}
+
+function confirmAdd() {
+  const input = document.getElementById('modalInput');
+  const text = input.value.trim();
+  if (text && currentListId) {
+    const list = document.getElementById(currentListId);
+    if (list) {
+      if (currentType === 'timeline') {
+        const hint = list.querySelector('.empty-hint');
+        if (hint) hint.remove();
+        const item = document.createElement('div');
+        item.className = 'timeline-item';
+        item.innerHTML = '<div class="timeline-date">新规划</div><div class="timeline-title"></div><div class="timeline-desc">待制作</div>';
+        item.querySelector('.timeline-title').textContent = text;
+        list.appendChild(item);
+      } else {
+        const li = document.createElement('li');
+        li.className = 'todo-item';
+        li.innerHTML = '<div class="todo-checkbox" onclick="toggleTodo(this)"></div><span class="todo-text"></span><span class="todo-tag">新增</span>';
+        li.querySelector('.todo-text').textContent = text;
+        list.appendChild(li);
+        addFocusBtnToItem(li);
+      }
+    }
+  }
+  closeModal();
+}
+
+// ========== 通用打卡：每个模块各自打卡，沿用健身页「本月打卡」排版 ==========
+const CHECKIN_MODULES = ['english', 'fitness', 'media', 'lecture', 'legal', 'daily'];
+function loadCheckinData() {
+  try { return JSON.parse(localStorage.getItem('checkinData') || '{}'); } catch (e) { return {}; }
+}
+function saveCheckinData(data) {
+  try { localStorage.setItem('checkinData', JSON.stringify(data)); } catch (e) {}
+}
+function curYm() {
+  const t = new Date();
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0');
+}
+function getCheckinDays(module, ym) {
+  const data = loadCheckinData();
+  if (data[module] && data[module][ym]) return data[module][ym];
+  // 首次进入时给当月一个好看的演示数据（不含今天，鼓励用户自己打卡）
+  if (ym === curYm()) {
+    const today = new Date().getDate();
+    const defaults = [1,2,3,5,6,8,9,12,13,15,16,20,21,22,23,26,27].filter(function (d) { return d < today; });
+    if (!data[module]) data[module] = {};
+    data[module][ym] = defaults;
+    saveCheckinData(data);
+    return defaults;
+  }
+  return [];
+}
+function toggleCheckinDay(module, dayEl) {
+  const d = parseInt(dayEl.textContent, 10);
+  if (isNaN(d)) return;
+  const ym = curYm();
+  const data = loadCheckinData();
+  if (!data[module]) data[module] = {};
+  if (!data[module][ym]) data[module][ym] = [];
+  const arr = data[module][ym];
+  const idx = arr.indexOf(d);
+  if (idx >= 0) { arr.splice(idx, 1); dayEl.classList.remove('checked'); }
+  else { arr.push(d); dayEl.classList.add('checked'); }
+  saveCheckinData(data);
+  updateCheckinCount(module);
+}
+function checkin(module) {
+  const calendar = document.getElementById(module + '-calendar');
+  if (!calendar) return;
+  const today = new Date().getDate();
+  let done = false;
+  calendar.querySelectorAll('.calendar-day').forEach(function (day) {
+    if (day.textContent == today && !day.classList.contains('checked')) {
+      day.classList.add('checked');
+      const ym = curYm();
+      const data = loadCheckinData();
+      if (!data[module]) data[module] = {};
+      if (!data[module][ym]) data[module][ym] = [];
+      if (data[module][ym].indexOf(today) === -1) data[module][ym].push(today);
+      saveCheckinData(data);
+      done = true;
+    }
+  });
+  updateCheckinCount(module);
+  if (done) toast('打卡成功！坚持就是胜利 💪');
+  else toast('今天已经打卡啦 ✅');
+}
+function updateCheckinCount(module) {
+  const el = document.getElementById(module + '-checkin-count');
+  if (!el) return;
+  el.textContent = '本月已打卡 ' + getCheckinDays(module, curYm()).length + ' 天';
+}
+function renderCalendar(module) {
+  const calendar = document.getElementById(module + '-calendar');
+  if (!calendar) return;
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const today = now.getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const checkedDays = getCheckinDays(module, curYm());
+  let html = '';
+  const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+  weekDays.forEach(function (w) {
+    html += '<div class="calendar-day" style="background:transparent;color:var(--pink-300);font-weight:600;">' + w + '</div>';
+  });
+  for (let i = 0; i < firstDay; i++) { html += '<div class="calendar-day empty"></div>'; }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const checked = checkedDays.indexOf(d) !== -1 ? 'checked' : '';
+    const isToday = d === today ? 'today' : '';
+    html += '<div class="calendar-day ' + checked + ' ' + isToday + '" onclick="toggleCheckinDay(\'' + module + '\', this)">' + d + '</div>';
+  }
+  calendar.innerHTML = html;
+  updateCheckinCount(module);
+}
+// 轻量提示（移动端友好，替代 alert）
+let toastTimer = null;
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:rgba(131,24,67,.92);color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;z-index:2000;box-shadow:0 6px 20px rgba(236,72,153,.4);transition:opacity .3s;pointer-events:none;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.style.opacity = '0'; }, 1600);
+}
+
+// 日期和问候
+function updateDateAndGreeting() {
+  const now = new Date();
+  const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${days[now.getDay()]}`;
+  const dateEl = document.getElementById('todayDate');
+  if (dateEl) dateEl.textContent = '📅 ' + dateStr;
+
+  const hour = now.getHours();
+  let greeting = '';
+  if (hour < 6) greeting = '夜深了，注意休息 🌙';
+  else if (hour < 9) greeting = '早上好！新的一天开始了 ☀️';
+  else if (hour < 12) greeting = '上午好！保持专注 💪';
+  else if (hour < 14) greeting = '中午好！记得吃饭 🍱';
+  else if (hour < 18) greeting = '下午好！继续加油 🌟';
+  else if (hour < 22) greeting = '晚上好！辛苦了 🌸';
+  else greeting = '夜晚好！早点休息 🌙';
+  const greetEl = document.getElementById('greeting');
+  if (greetEl) greetEl.textContent = greeting;
+}
+
+// ========== 专注模式计时 ==========
+let focusDuration = 25 * 60; // 默认25分钟，由预设按钮切换
+let focusRemaining = focusDuration;
+let focusRunning = false;
+let focusInterval = null;
+let focusEndTime = 0;
+let focusCompleted = 0;
+let focusMinutesToday = 0;
+
+const focusRing = document.getElementById('focusRing');
+const FOCUS_C = 2 * Math.PI * 110;
+focusRing.style.strokeDasharray = FOCUS_C;
+
+function updateFocusDisplay() {
+  const m = Math.floor(focusRemaining / 60);
+  const s = focusRemaining % 60;
+  document.getElementById('focusTime').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  const ratio = focusDuration > 0 ? focusRemaining / focusDuration : 0;
+  focusRing.style.strokeDashoffset = FOCUS_C * (1 - ratio);
+}
+
+function setPomodoroPreset(mins, btn) {
+  pauseFocus();
+  focusDuration = mins * 60;
+  focusRemaining = focusDuration;
+  document.querySelectorAll('.pomodoro-preset').forEach(p => p.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('focusToggle').textContent = '开始';
+  updateFocusDisplay();
+}
+
+function toggleFocus() {
+  if (focusRunning) pauseFocus();
+  else startFocus();
+}
+
+function startFocus() {
+  focusRunning = true;
+  focusEndTime = Date.now() + focusRemaining * 1000;
+  document.getElementById('focusToggle').textContent = '暂停';
+  document.getElementById('pomodoroSubjectLabel').textContent = '专注中… 💪';
+  focusInterval = setInterval(tickFocus, 200);
+}
+
+function pauseFocus() {
+  focusRunning = false;
+  if (focusInterval) clearInterval(focusInterval);
+  document.getElementById('focusToggle').textContent = '开始';
+  if (focusRemaining > 0 && focusRemaining < focusDuration) {
+    document.getElementById('pomodoroSubjectLabel').textContent = '已暂停';
+  } else {
+    document.getElementById('pomodoroSubjectLabel').textContent = '准备开始';
+  }
+}
+
+function tickFocus() {
+  focusRemaining = Math.max(0, Math.round((focusEndTime - Date.now()) / 1000));
+  updateFocusDisplay();
+  if (focusRemaining <= 0) {
+    clearInterval(focusInterval);
+    focusRunning = false;
+    beep();
+    const mins = Math.round(focusDuration / 60);
+    focusCompleted++;
+    focusMinutesToday += mins;
+    const now = new Date();
+    const t = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const log = document.getElementById('focusLog');
+    if (log.textContent.indexOf('还没有') !== -1) log.innerHTML = '';
+    const item = document.createElement('div');
+    item.className = 'focus-log-item';
+    item.innerHTML = '<span>' + t + ' · 专注 ' + mins + '分钟</span><span>✅</span>';
+    log.prepend(item);
+    document.getElementById('focusMins').textContent = focusMinutesToday;
+    document.getElementById('focusCount').textContent = focusCompleted;
+    document.getElementById('pomodoroSubjectLabel').textContent = '🎉 完成！去休息';
+    document.getElementById('focusToggle').textContent = '开始';
+  }
+}
+
+function resetFocus() {
+  pauseFocus();
+  focusRemaining = focusDuration;
+  document.getElementById('pomodoroSubjectLabel').textContent = '准备开始';
+  document.getElementById('focusToggle').textContent = '开始';
+  updateFocusDisplay();
+}
+
+function beep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.2, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+    o.start(); o.stop(ctx.currentTime + 0.6);
+  } catch (e) {}
+}
+
+function initFocus() {
+  updateFocusDisplay();
+  const now = new Date();
+  const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  document.getElementById('focusDate').textContent =
+    now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 ' + days[now.getDay()];
+}
+initFocus();
+
+// ========== 任务级专注（绑定到具体任务） ==========
+function getToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem('focusSessions') || '[]'); }
+  catch (e) { return []; }
+}
+function saveFocusSession(task, module, seconds) {
+  const sessions = loadSessions();
+  sessions.push({ task: task, module: module, seconds: seconds, date: getToday(), ts: Date.now() });
+  localStorage.setItem('focusSessions', JSON.stringify(sessions));
+}
+// 该任务今天已累计专注的秒数（用于暂存后继续计时）
+function getTaskStoredSeconds(task, module) {
+  return loadSessions().filter(function (s) {
+    return s.task === task && s.module === module && s.date === getToday();
+  }).reduce(function (a, s) { return a + s.seconds; }, 0);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function fmtMin(sec) { return Math.round(sec / 60) + ' 分钟'; }
+
+// 在任务项上标注已专注时长徽标
+function updateTaskBadge(li, seconds) {
+  if (!li) return;
+  let badge = li.querySelector('.todo-focus-badge');
+  if (seconds >= 60) {
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'todo-focus-badge';
+      const tag = li.querySelector('.todo-tag');
+      if (tag) li.insertBefore(badge, tag); else li.appendChild(badge);
+    }
+    badge.textContent = '🍅 ' + fmtMin(seconds);
+  } else if (badge) {
+    badge.remove();
+  }
+}
+
+// 给单个任务项加上 🍅 专注按钮
+function addFocusBtnToItem(li) {
+  if (!li || li.querySelector('.todo-focus')) return;
+  const btn = document.createElement('button');
+  btn.className = 'todo-focus';
+  btn.textContent = '🍅';
+  btn.title = '专注这个任务';
+  btn.onclick = function (e) { e.stopPropagation(); openTaskFocus(li); };
+  const tag = li.querySelector('.todo-tag');
+  if (tag) li.insertBefore(btn, tag);
+  else li.appendChild(btn);
+}
+function enhanceAllTodoItems() {
+  document.querySelectorAll('.todo-item').forEach(addFocusBtnToItem);
+}
+// 根据已存时长，给任务项补回 🍅 徽标
+function rebuildFocusBadges() {
+  document.querySelectorAll('.todo-item').forEach(function (li) {
+    const t = li.querySelector('.todo-text');
+    if (!t) return;
+    const page = li.closest('.page');
+    const module = page ? page.id.replace('page-', '') : 'daily';
+    const sec = getTaskStoredSeconds(t.textContent.trim(), module);
+    updateTaskBadge(li, sec);
+  });
+}
+
+// 任务专注弹窗状态
+let taskFocus = { li: null, task: '', module: '', startTs: 0, accumulated: 0, running: false, interval: null };
+
+function openTaskFocus(li) {
+  const textEl = li.querySelector('.todo-text');
+  const task = textEl ? textEl.textContent.trim() : '任务';
+  const page = li.closest('.page');
+  const module = page ? page.id.replace('page-', '') : 'daily';
+  taskFocus.li = li;
+  taskFocus.task = task;
+  taskFocus.module = module;
+  taskFocus.startTs = Date.now();
+  // 读取该任务今天已暂存的总时长，接着计时
+  taskFocus.accumulated = getTaskStoredSeconds(task, module);
+  taskFocus.running = true;
+  document.getElementById('taskFocusName').textContent = task;
+  document.getElementById('taskFocusPause').textContent = '⏸ 暂停';
+  document.getElementById('taskFocusOverlay').classList.add('open');
+  // 若有已暂存时长，提示并直接显示
+  const hint = document.getElementById('taskFocusHint');
+  if (taskFocus.accumulated >= 60) {
+    hint.textContent = '已暂存 ' + fmtMin(taskFocus.accumulated) + '，继续专注将累加';
+  } else {
+    hint.textContent = '';
+  }
+  if (taskFocus.interval) clearInterval(taskFocus.interval);
+  taskFocus.interval = setInterval(updateTaskFocus, 1000);
+  updateTaskFocus();
+}
+function updateTaskFocus() {
+  if (!taskFocus.running) return;
+  const elapsed = taskFocus.accumulated + Math.floor((Date.now() - taskFocus.startTs) / 1000);
+  const m = Math.floor(elapsed / 60), s = elapsed % 60;
+  document.getElementById('taskFocusTime').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function toggleTaskFocusPause() {
+  if (taskFocus.running) {
+    taskFocus.accumulated += Math.floor((Date.now() - taskFocus.startTs) / 1000);
+    taskFocus.running = false;
+    clearInterval(taskFocus.interval);
+    document.getElementById('taskFocusPause').textContent = '▶ 继续';
+  } else {
+    taskFocus.startTs = Date.now();
+    taskFocus.running = true;
+    taskFocus.interval = setInterval(updateTaskFocus, 1000);
+    document.getElementById('taskFocusPause').textContent = '⏸ 暂停';
+  }
+}
+function completeTaskFocus() {
+  // 兼容旧调用名
+  endTaskFocus();
+}
+// 当前这次专注新增的秒数（不含已暂存部分）
+function currentSegmentSeconds() {
+  let seg = 0;
+  if (taskFocus.running) seg = Math.floor((Date.now() - taskFocus.startTs) / 1000);
+  return taskFocus.accumulated + seg;
+}
+// 暂存：把已专注时间记入任务，任务保持未完成，可下次接着做
+function stashTaskFocus() {
+  const seg = currentSegmentSeconds();
+  if (taskFocus.interval) clearInterval(taskFocus.interval);
+  if (seg >= 1) saveFocusSession(taskFocus.task, taskFocus.module, seg);
+  // 在任务项上标注已专注时长
+  if (taskFocus.li) updateTaskBadge(taskFocus.li, getTaskStoredSeconds(taskFocus.task, taskFocus.module));
+  closeTaskFocus();
+  renderFocusSummary();
+}
+// 终结：记录总时长并标记任务完成
+function endTaskFocus() {
+  const seg = currentSegmentSeconds();
+  if (taskFocus.interval) clearInterval(taskFocus.interval);
+  if (seg >= 1) saveFocusSession(taskFocus.task, taskFocus.module, seg);
+  const li = taskFocus.li;
+  if (li) {
+    const cb = li.querySelector('.todo-checkbox');
+    if (cb && !cb.classList.contains('checked')) {
+      cb.classList.add('checked');
+      cb.innerHTML = '✓';
+      const txt = li.querySelector('.todo-text');
+      if (txt) txt.classList.add('done');
+    }
+    updateTaskBadge(li, getTaskStoredSeconds(taskFocus.task, taskFocus.module));
+  }
+  closeTaskFocus();
+  renderFocusSummary();
+  beep();
+}
+function closeTaskFocus() {
+  if (taskFocus.interval) clearInterval(taskFocus.interval);
+  taskFocus.running = false;
+  document.getElementById('taskFocusOverlay').classList.remove('open');
+}
+
+// 今日各任务专注汇总
+function renderFocusSummary() {
+  const el = document.getElementById('focusTaskSummary');
+  if (!el) return;
+  const sessions = loadSessions().filter(function (s) { return s.date === getToday(); });
+  if (sessions.length === 0) {
+    el.innerHTML = '<div style="font-size:13px; color:var(--pink-300);">点任务上的 🍅 开始专注，暂存或终结后自动汇总到这里</div>';
+    return;
+  }
+  const map = {}; let total = 0;
+  sessions.forEach(function (s) { map[s.task] = (map[s.task] || 0) + s.seconds; total += s.seconds; });
+  let html = '<div class="data-row"><span class="data-label">⏱️ 今日专注总时长</span><span class="data-value">' + fmtMin(total) + '</span></div>';
+  Object.keys(map).forEach(function (t) {
+    html += '<div class="data-row"><span class="data-label">' + escapeHtml(t) + '</span><span class="data-value">' + fmtMin(map[t]) + '</span></div>';
+  });
+  el.innerHTML = html;
+}
+
+// 每晚自动汇总（页面在晚间打开时触发）
+let lastSummaryDate = localStorage.getItem('lastSummaryDate') || '';
+function buildEveningSummary() {
+  const sessions = loadSessions().filter(function (s) { return s.date === getToday(); });
+  if (sessions.length === 0) return '';
+  const map = {}; let total = 0;
+  sessions.forEach(function (s) { map[s.task] = (map[s.task] || 0) + s.seconds; total += s.seconds; });
+  let html = '<div class="data-row"><span class="data-label">⏱️ 今日专注总时长</span><span class="data-value">' + fmtMin(total) + '</span></div>';
+  Object.keys(map).forEach(function (t) {
+    html += '<div class="data-row"><span class="data-label">' + escapeHtml(t) + '</span><span class="data-value">' + fmtMin(map[t]) + '</span></div>';
+  });
+  return html;
+}
+function checkEveningSummary() {
+  const now = new Date();
+  const today = getToday();
+  if (now.getHours() >= 21 && lastSummaryDate !== today) {
+    const content = buildEveningSummary();
+    if (content) {
+      document.getElementById('eveningContent').innerHTML = content;
+      document.getElementById('eveningOverlay').classList.add('open');
+      lastSummaryDate = today;
+      localStorage.setItem('lastSummaryDate', today);
+    }
+  }
+}
+
+// 自动排程：智能收集今天各模块的计划，自动排成合理的日程
+const MODULE_LABEL = {
+  english: '英语学习', fitness: '健身管理', media: '自媒体', lecture: '讲义',
+  legal: '官司', daily: '日常', focus: '专注', break: '休息', rest: '午休'
+};
+// 模块默认名（用于重命名数据源与排程标签默认显示）
+const MODULE_NAMES = {
+  english: '英语学习', fitness: '健身管理', media: '自媒体内容', lecture: '讲义制作',
+  legal: '官司事务', daily: '日常管理', focus: '专注模式'
+};
+// 用户自定义模块名（localStorage 持久化）
+let moduleNames = {};
+try { moduleNames = JSON.parse(localStorage.getItem('moduleNames') || '{}'); } catch(e) { moduleNames = {}; }
+function getModuleName(id) { return moduleNames[id] || MODULE_NAMES[id] || MODULE_LABEL[id] || id; }
+// 各模块单条计划的智能默认时长（分钟），有专注记录时以实际为准
+const MODULE_DEFAULT_MIN = {
+  english: 30, fitness: 45, media: 40, lecture: 50, legal: 40, daily: 30, focus: 30
+};
+let lastScheduleItems = [];
+let lastScheduleTaskMin = 0;
+
+function fmtMin2(min) {
+  return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0');
+}
+function schedItemHtml(it, isBreak) {
+  const label = getModuleName(it.module);
+  return '<div class="sched-item' + (isBreak ? ' is-break' : '') + '">' +
+    '<div class="sched-time">' + it.start + '<br>↓<br>' + it.end + '</div>' +
+    '<div class="sched-body"><div class="sched-task">' + escapeHtml(it.task) + '</div>' +
+    '<span class="sched-tag">' + escapeHtml(label) + (isBreak ? '' : ' · ' + it.minutes + ' 分钟') + '</span></div>' +
+    '</div>';
+}
+
+// 模块重命名：自定义名称持久化，全站同步（侧边栏/页面标题/仪表盘卡片/排程标签）
+let renameTarget = '';
+function openRename(pageId) {
+  renameTarget = pageId;
+  document.getElementById('renameHint').textContent = '当前名称：' + (moduleNames[pageId] || MODULE_NAMES[pageId] || pageId);
+  const inp = document.getElementById('renameInput');
+  inp.value = moduleNames[pageId] || MODULE_NAMES[pageId] || '';
+  document.getElementById('renameOverlay').classList.add('open');
+  setTimeout(function(){ inp.focus(); inp.select(); }, 50);
+}
+function closeRename() {
+  document.getElementById('renameOverlay').classList.remove('open');
+}
+function confirmRename() {
+  const name = document.getElementById('renameInput').value.trim();
+  if (!name) { closeRename(); return; }
+  moduleNames[renameTarget] = name;
+  try { localStorage.setItem('moduleNames', JSON.stringify(moduleNames)); } catch(e) {}
+  applyModuleNames();
+  closeRename();
+}
+function applyModuleNames() {
+  document.querySelectorAll('[data-modname]').forEach(function (el) {
+    const id = el.getAttribute('data-modname');
+    const name = moduleNames[id];
+    if (!name) return;
+    if (el.dataset.emoji) el.textContent = el.dataset.emoji + ' ' + name;
+    else el.textContent = name;
+  });
+}
+
+function openSchedule() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes();
+  if (h < 7) { h = 9; m = 0; }
+  const def = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  document.getElementById('scheduleStart').value = def;
+  document.getElementById('scheduleList').innerHTML =
+    '<div class="empty-hint">点「⚡ 智能排程」，会把各模块里还没完成的计划自动分配进今天的时间表（按模块智能估时、任务间休息、跨中午自动午休）</div>';
+  document.getElementById('scheduleOverlay').classList.add('open');
+  renderScheduleHistory();
+}
+function closeSchedule() {
+  document.getElementById('scheduleOverlay').classList.remove('open');
+}
+function parseBadgeMinutes(li) {
+  const b = li.querySelector('.todo-focus-badge');
+  if (!b) return 0;
+  const m = b.textContent.match(/(\d+)\s*分钟/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+function generateSchedule() {
+  const startVal = document.getElementById('scheduleStart').value || '09:00';
+  const breakMin = parseInt(document.getElementById('scheduleBreak').value, 10) || 0;
+  let [hh, mm] = startVal.split(':').map(Number);
+  let cur = hh * 60 + mm;
+
+  // 收集所有未完成的待办（跨模块），按模块智能估时长
+  const tasks = [];
+  document.querySelectorAll('.page').forEach(function (page) {
+    const module = page.id.replace('page-', '');
+    page.querySelectorAll('.todo-item').forEach(function (li) {
+      const cb = li.querySelector('.todo-checkbox');
+      if (cb && cb.classList.contains('checked')) return;
+      const t = li.querySelector('.todo-text');
+      if (!t) return;
+      const txt = t.textContent.trim();
+      if (!txt) return;
+      const badgeMin = parseBadgeMinutes(li);
+      const minutes = badgeMin > 0 ? badgeMin : (MODULE_DEFAULT_MIN[module] || 30);
+      tasks.push({ module: module, task: txt, minutes: minutes });
+    });
+  });
+
+  const el = document.getElementById('scheduleList');
+  if (tasks.length === 0) {
+    el.innerHTML = '<div class="empty-hint">今天各模块还没有未完成的计划，先去加点待办吧～</div>';
+    lastScheduleItems = []; lastScheduleTaskMin = 0;
+    return;
+  }
+
+  const LUNCH_START = 12 * 60, LUNCH_END = 13 * 60;
+  let lunchAdded = false, taskMin = 0;
+  const items = [];
+  tasks.forEach(function (tk) {
+    // 跨中午自动插入午休
+    if (!lunchAdded && cur < LUNCH_START && cur + tk.minutes > LUNCH_START) {
+      if (cur < LUNCH_START) { cur = LUNCH_START; }
+      items.push({ start: fmtMin2(LUNCH_START), end: fmtMin2(LUNCH_END), task: '午休 · 吃饭充电', module: 'rest', minutes: 60 });
+      lunchAdded = true; cur = LUNCH_END;
+    }
+    // 任务间休息
+    if (breakMin > 0 && items.length > 0) {
+      items.push({ start: fmtMin2(cur), end: fmtMin2(cur + breakMin), task: '休息一下', module: 'break', minutes: breakMin });
+      cur += breakMin;
+    }
+    const start = cur, end = cur + tk.minutes;
+    items.push({ start: fmtMin2(start), end: fmtMin2(end), task: tk.task, module: tk.module, minutes: tk.minutes });
+    cur = end; taskMin += tk.minutes;
+  });
+
+  lastScheduleItems = items; lastScheduleTaskMin = taskMin;
+  let html = '<div style="font-size:13px;color:var(--text-medium);margin-bottom:8px;">共 ' + tasks.length +
+    ' 项计划 · 任务总时长 ' + fmtDur(taskMin) + (breakMin > 0 || lunchAdded ? '（含休息/午休）' : '') + '</div>';
+  items.forEach(function (it) {
+    const isBreak = (it.module === 'break' || it.module === 'rest');
+    html += schedItemHtml(it, isBreak);
+  });
+  el.innerHTML = html;
+}
+function fmtDur(min) {
+  const th = Math.floor(min / 60), tm = min % 60;
+  return (th > 0 ? th + ' 小时 ' : '') + tm + ' 分钟';
+}
+
+// 保存到本地 + 历史
+function getSavedSchedules() {
+  try { return JSON.parse(localStorage.getItem('savedSchedules') || '[]'); } catch (e) { return []; }
+}
+function saveSchedule() {
+  if (!lastScheduleItems.length) {
+    const btn = document.getElementById('saveSchedBtn');
+    const old = btn.textContent; btn.textContent = '先排程再保存';
+    setTimeout(function () { btn.textContent = old; }, 1500);
+    return;
+  }
+  const date = getToday();
+  const all = getSavedSchedules().filter(function (s) { return s.date !== date; });
+  all.push({ date: date, items: lastScheduleItems, taskMin: lastScheduleTaskMin });
+  localStorage.setItem('savedSchedules', JSON.stringify(all));
+  renderScheduleHistory();
+  const btn = document.getElementById('saveSchedBtn');
+  const old = btn.textContent; btn.textContent = '✅ 已保存';
+  setTimeout(function () { btn.textContent = old; }, 1500);
+}
+function renderScheduleHistory() {
+  const el = document.getElementById('scheduleHistory');
+  const all = getSavedSchedules().sort(function (a, b) { return b.date.localeCompare(a.date); });
+  if (!all.length) { el.innerHTML = '<div class="empty-hint">还没有保存过的日程</div>'; return; }
+  let html = '';
+  all.forEach(function (s) {
+    html += '<div class="sched-hist-item" onclick="viewSavedSchedule(\'' + s.date + '\')">' +
+      '<span>📅 ' + s.date + '</span><span style="color:var(--text-light);font-size:12px;">' + s.items.length + ' 段 · ' + fmtDur(s.taskMin) + '</span></div>';
+  });
+  el.innerHTML = html;
+}
+function viewSavedSchedule(date) {
+  const s = getSavedSchedules().find(function (x) { return x.date === date; });
+  if (!s) return;
+  lastScheduleItems = s.items; lastScheduleTaskMin = s.taskMin;
+  let html = '<div style="font-size:13px;color:var(--pink-500);margin-bottom:8px;">📅 ' + date + ' 的日程（历史）</div>';
+  s.items.forEach(function (it) {
+    const isBreak = (it.module === 'break' || it.module === 'rest');
+    html += schedItemHtml(it, isBreak);
+  });
+  document.getElementById('scheduleList').innerHTML = html;
+}
+
+// 初始化
+applyModuleNames();
+updateDateAndGreeting();
+CHECKIN_MODULES.forEach(renderCalendar);
+enhanceAllTodoItems();
+rebuildFocusBadges();
+renderFocusSummary();
+checkEveningSummary();
+setInterval(checkEveningSummary, 60000);
+
+// 弹窗：回车提交
+document.getElementById('modalInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') confirmAdd();
+});
+
+// 弹窗：点击遮罩关闭
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.getElementById('scheduleOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeSchedule();
+});
+document.getElementById('renameOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeRename();
+});
+</script>
+
+</body>
+</html>
